@@ -1,0 +1,96 @@
+---
+import { services } from '../data/business';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const groupName = compact ? 'home-services' : 'services';
+---
+
+<div class="service-grid-frame">
+  <ul class:list={['service-grid', { 'is-compact': compact }]}>
+    {services.map((service) => (
+      <li>
+        <details class="service-card" id={service.slug} name={groupName}>
+          <summary
+            class="service-summary"
+            aria-labelledby={`${service.slug}-title`}
+            aria-describedby={`${service.slug}-description`}
+          >
+            <span class="service-title" id={`${service.slug}-title`}>{service.name}</span>
+            <span class="service-indicator" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" focusable="false">
+                <path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="service-description" id={`${service.slug}-description`}>{service.description}</span>
+          </summary>
+          <div class="service-panel">
+            <p>{service.detail}</p>
+            <a
+              class="button"
+              href={`/contact/?service=${service.slug}#quote`}
+              aria-label={`Get a free quote for ${service.name}`}
+            >Get a Free Quote</a>
+          </div>
+        </details>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const frame of document.querySelectorAll<HTMLElement>('.service-grid-frame')) {
+    const grid = frame.querySelector('.service-grid');
+    if (!grid) continue;
+
+    let activeAnimation: Animation | undefined;
+    const resetAnimation = () => {
+      activeAnimation?.cancel();
+      activeAnimation = undefined;
+      frame.classList.remove('is-animating');
+    };
+
+    grid.addEventListener('click', (event) => {
+      if (event.defaultPrevented || reducedMotion.matches || !(event.target instanceof Element)) return;
+      const card = event.target.closest('.service-summary')?.parentElement;
+      if (!(card instanceof HTMLDetailsElement)) return;
+
+      const start = frame.getBoundingClientRect().height;
+      const nextOpenId = card.open ? null : card.id;
+
+      // Measure the settled layout before the native toggle. Animating between these
+      // heights avoids the dip when two cards in one row slide past each other.
+      const probe = grid.cloneNode(true) as HTMLElement;
+      probe.classList.add('service-grid-probe');
+      probe.inert = true;
+      probe.setAttribute('aria-hidden', 'true');
+      for (const item of probe.querySelectorAll('details')) {
+        item.removeAttribute('name');
+        item.open = item.id === nextOpenId;
+      }
+      for (const element of probe.querySelectorAll('[id]')) element.removeAttribute('id');
+      frame.append(probe);
+      const end = probe.getBoundingClientRect().height;
+      probe.remove();
+
+      resetAnimation();
+      frame.classList.add('is-animating');
+      const animation = frame.animate(
+        [{ height: `${start}px` }, { height: `${end}px` }],
+        { duration: Number(getComputedStyle(frame).getPropertyValue('--service-motion-ms')), easing: 'ease', fill: 'both' },
+      );
+      activeAnimation = animation;
+      animation.addEventListener('finish', () => {
+        if (activeAnimation === animation) resetAnimation();
+      }, { once: true });
+    });
+
+    window.addEventListener('resize', resetAnimation);
+    reducedMotion.addEventListener('change', resetAnimation);
+  }
+</script>

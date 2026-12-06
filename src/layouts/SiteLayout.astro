@@ -1,0 +1,70 @@
+---
+import '@fontsource/anton/latin-400.css';
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+import BrandMark from '../components/BrandMark.astro';
+import { business } from '../data/business';
+
+interface Props {
+  page: 'home' | 'services' | 'about' | 'contact';
+  title: string;
+  description: string;
+}
+
+const { page, title, description } = Astro.props;
+const nav = [
+  ...(page === 'home' ? [] : [{ page: 'home', href: '/', label: 'Home' }]),
+  { page: 'services', href: '/services/', label: 'Services' },
+  { page: 'about', href: '/about/', label: page === 'home' ? 'Why JT' : 'About' },
+  { page: 'contact', href: '/contact/', label: 'Contact' },
+];
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#121212" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_CA" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-content">
+        <a class="wordmark" href="/" aria-label={`${business.name} home`} aria-current={page === 'home' ? 'page' : undefined}>
+          <BrandMark class="wordmark-icon" />
+          <span>JT Mobile <span class="accent">Services</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          {nav.map((link) => (
+            <a href={link.href} aria-current={page === link.page ? 'page' : undefined}>{link.label}</a>
+          ))}
+        </nav>
+        <a class="button header-phone" href={`tel:${business.phoneUri}`}>{business.phone}</a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <span>{page === 'home' ? `${business.name}. Fully equipped. Fully committed.` : `${business.name} · ${business.city}`}</span>
+        {page !== 'home' && (
+          <span class="footer-links">
+            <a href={`mailto:${business.email}`}>{business.email}</a>
+            <span aria-hidden="true">·</span>
+            <a href={business.instagramUrl}>@{business.instagram}</a>
+          </span>
+        )}
+      </div>
+    </footer>
+  </body>
+</html>

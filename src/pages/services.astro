@@ -1,0 +1,25 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ServiceGrid from '../components/ServiceGrid.astro';
+import { business } from '../data/business';
+---
+
+<SiteLayout
+  page="services"
+  title="Services | JT Mobile Services in Milton, Ontario"
+  description="Explore lawn maintenance, snow and grass cleanup, gutter and window cleaning, pressure washing, car detailing, small moves and tire changes around Milton, Ontario."
+>
+  <section class="container section services-page">
+    <p class="eyebrow">Services</p>
+    <h1>Whatever the job, <em>we’re equipped.</em></h1>
+    <p class="intro">One local operator for the yard, the house and the vehicle. Serving {business.serviceArea}.</p>
+    <ServiceGrid />
+  </section>
+
+  <section class="yellow-band">
+    <div class="container cta-band">
+      <h2>Ready when you are.</h2>
+      <a class="button button-dark" href="/contact/#quote">Get a Free Quote</a>
+    </div>
+  </section>
+</SiteLayout>

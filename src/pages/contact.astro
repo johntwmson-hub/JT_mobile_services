@@ -1,0 +1,25 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { business } from '../data/business';
+---
+
+<SiteLayout
+  page="contact"
+  title="Contact & Free Quotes | JT Mobile Services in Milton, Ontario"
+  description="Request a free quote or contact JT Mobile Services by phone, text or email for jobs in Milton, Ontario, and the surrounding area."
+>
+  <section class="container section contact-grid">
+    <div>
+      <p class="eyebrow">Contact</p>
+      <h1>Need a hand? <em>Let’s talk.</em></h1>
+      <ul class="contact-list">
+        <li><a href={`tel:${business.phoneUri}`}>{business.phone}</a> <span class="contact-divider" aria-hidden="true">·</span> <a href={`sms:${business.phoneUri}`}>Text us</a></li>
+        <li><a href={`mailto:${business.email}`}>{business.email}</a></li>
+        <li>{business.serviceArea}</li>
+        <li>Instagram: <a class="subtle-link" href={business.instagramUrl}>@{business.instagram}</a></li>
+      </ul>
+    </div>
+    <QuoteForm />
+  </section>
+</SiteLayout>

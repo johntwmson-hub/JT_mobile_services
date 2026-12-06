@@ -1,0 +1,27 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import BrandMark from '../components/BrandMark.astro';
+import { business } from '../data/business';
+---
+
+<SiteLayout
+  page="about"
+  title="About | JT Mobile Services in Milton, Ontario"
+  description="Meet John Thomas Williamson, the owner and operator of JT Mobile Services, serving Milton, Ontario, and surrounding communities."
+>
+  <section class="container section about-grid">
+    <div>
+      <p class="eyebrow">About</p>
+      <h1>Local. Honest. <em>Fully committed.</em></h1>
+      <p class="intro">{business.name} is owned and operated by {business.owner} in {business.city}.</p>
+      <p class="intro">From lawn upkeep to small moves, you’ll deal directly with John. The business serves {business.serviceArea}.</p>
+    </div>
+    <div class="about-brand-panel" aria-hidden="true">
+      <BrandMark />
+      <span>Owner-operated <b>·</b> Milton, Ontario</span>
+    </div>
+  </section>
+
+  <TrustStrip detailed />
+</SiteLayout>

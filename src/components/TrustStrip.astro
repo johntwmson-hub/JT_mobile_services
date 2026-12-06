@@ -1,0 +1,24 @@
+---
+interface Props {
+  detailed?: boolean;
+}
+
+const { detailed = false } = Astro.props;
+const values = [
+  { heading: 'Reliable', detail: 'Service you can trust.', compact: 'Reliable service you can trust' },
+  { heading: 'On time', detail: 'Every time.', compact: 'On time. Every time.' },
+  { heading: 'Local', detail: 'Community focused.', compact: 'Local & community focused' },
+  { heading: 'Equipped', detail: 'For the job.', compact: 'Equipped for the job' },
+];
+---
+
+<section class="yellow-band" aria-label="What you can expect">
+  <ul class:list={['container', 'trust-strip', { 'is-detailed': detailed }]}>
+    {values.map((value) => (
+      <li>
+        <strong>{detailed ? value.heading : value.compact}</strong>
+        {detailed && <span>{value.detail}</span>}
+      </li>
+    ))}
+  </ul>
+</section>
