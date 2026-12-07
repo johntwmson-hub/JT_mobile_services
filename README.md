@@ -18,12 +18,12 @@ npm run preview
 
 ## Enable quote delivery
 
-1. In [Formspree](https://formspree.io/), verify `johntwmson@gmail.com`, create a form named **JT Mobile Services Quote Requests**, and set that verified address as the target of its Email action.
-2. Copy the ID at the end of `https://formspree.io/f/<form-id>` from the Integration tab. Copy `.env.example` to `.env` and set `PUBLIC_FORMSPREE_ID` to that ID. A public form ID is not a password or API key. Set the same variable in the preview host and rebuild.
+1. In [Formspree](https://formspree.io/), verify `info@jtmobileservices.ca` and set it as the target of the quote form's Email action. If the form doesn't exist yet, create one named **JT Mobile Services Quote Requests**.
+2. Copy the ID at the end of `https://formspree.io/f/<form-id>` from the Integration tab. For local use, copy `.env.example` to `.env` and set `PUBLIC_FORMSPREE_ID` to that ID. Set the same build-time variable in the preview and production hosting environments and rebuild.
 3. Use Formspree’s spam filtering; the form already includes its `_gotcha` honeypot. If restricting submission origins in the dashboard, include both the preview and production domains as needed.
-4. On the hosted preview, submit two clearly labelled test requests: one with an email and one with a phone number. Confirm both arrive in Gmail; for the email submission, verify that replying targets the test email. The phone-only submission should include the callback number. Check Spam if needed.
+4. On the deployed site, submit two clearly labelled test requests, one with an email and one with a phone number. Confirm both show a success message on the page, appear in Formspree, and arrive at `info@jtmobileservices.ca`. Verify that replying to the email submission targets the test email and that the phone submission includes the callback number.
 
-Without a form ID, the site provides direct call/text/email links and an **Open Email Draft** button. It does not claim the draft was sent.
+Without a form ID, the quote section shows an availability message and a phone link.
 
 ## Preview and launch
 
@@ -47,5 +47,5 @@ The website collects inquiries; it does not set prices or send customer quotes. 
 > If you'd like to go ahead with this job, reply and I'll confirm scheduling.
 >
 > Thanks,  
-> John Thomas Williamson  
+> John Williamson\
 > JT Mobile Services

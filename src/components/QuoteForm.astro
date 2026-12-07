@@ -10,37 +10,40 @@ const endpoint = formId ? `https://formspree.io/f/${formId}` : undefined;
 
 <section class="quote-panel" id="quote" aria-labelledby="quote-title">
   <h2 id="quote-title">Request a Free Quote</h2>
-  <form action={endpoint} method="post" data-quote-form data-email={business.email}>
-    <input type="hidden" name="subject" value="New JT website quote request: {{ service }} — {{ name }}" />
-    <div hidden>
-      <label for="quote-honeypot">Leave this blank</label>
-      <input id="quote-honeypot" name="_gotcha" tabindex="-1" autocomplete="off" />
-    </div>
-    <div class="field">
-      <label for="quote-name">Name</label>
-      <input id="quote-name" name="name" autocomplete="name" maxlength="120" required />
-    </div>
-    <div class="field">
-      <label for="quote-contact">Phone or email</label>
-      <input id="quote-contact" name="contact" maxlength="254" spellcheck="false" autocapitalize="off" required />
-    </div>
-    <div class="field">
-      <label for="quote-service">Service needed</label>
-      <select id="quote-service" name="service" required>
-        <option value="" selected disabled>Choose a service</option>
-        {services.map((service) => <option value={service.name} data-slug={service.slug}>{service.name}</option>)}
-        <option>Other or multiple jobs</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="quote-details">Details</label>
-      <textarea id="quote-details" name="details" maxlength="1500" rows="3" required></textarea>
-    </div>
-    <button class="button" type="submit" disabled={!endpoint}>{endpoint ? 'Send Request' : 'Open Email Draft'}</button>
-    {!endpoint && <p class="form-note">Your email app will open with the details. Send the draft there, or <a href={`tel:${business.phoneUri}`}>call us</a>.</p>}
-    <p class="form-status" role="status" aria-atomic="true"></p>
-    <p class="form-status form-error" role="alert" aria-atomic="true"></p>
-  </form>
+  {endpoint ? (
+    <form action={endpoint} method="post" data-quote-form>
+      <input type="hidden" name="subject" value="New JT website quote request: {{ service }} — {{ name }}" />
+      <div hidden>
+        <label for="quote-honeypot">Leave this blank</label>
+        <input id="quote-honeypot" name="_gotcha" tabindex="-1" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="quote-name">Name</label>
+        <input id="quote-name" name="name" autocomplete="name" maxlength="120" required />
+      </div>
+      <div class="field">
+        <label for="quote-contact">Phone or email</label>
+        <input id="quote-contact" name="contact" maxlength="254" spellcheck="false" autocapitalize="off" required />
+      </div>
+      <div class="field">
+        <label for="quote-service">Service needed</label>
+        <select id="quote-service" name="service" required>
+          <option value="" selected disabled>Choose a service</option>
+          {services.map((service) => <option value={service.name} data-slug={service.slug}>{service.name}</option>)}
+          <option>Other or multiple jobs</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="quote-details">Details</label>
+        <textarea id="quote-details" name="details" maxlength="1500" rows="3" required></textarea>
+      </div>
+      <button class="button" type="submit">Send Request</button>
+      <p class="form-status" role="status" aria-atomic="true"></p>
+      <p class="form-status form-error" role="alert" aria-atomic="true"></p>
+    </form>
+  ) : (
+    <p class="form-note">Online quote requests are temporarily unavailable. Please call <a href={`tel:${business.phoneUri}`}>{business.phone}</a> for a free quote.</p>
+  )}
 </section>
 
 <script>
@@ -64,10 +67,8 @@ const endpoint = formId ? `https://formspree.io/f/${formId}` : undefined;
     const option = Array.from(select.options).find((item) => item.dataset.slug === serviceSlug);
     if (option) select.value = option.value;
 
-    const endpoint = form.getAttribute('action');
     const submitLabel = button.textContent;
     let pending = false;
-    button.disabled = false;
 
     form.addEventListener('input', (event) => {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
@@ -85,7 +86,6 @@ const endpoint = formId ? `https://formspree.io/f/${formId}` : undefined;
       const name = String(data.get('name') ?? '').trim();
       const replyTo = contact.value.trim();
       const kind = getContactType(replyTo);
-      const service = String(data.get('service') ?? '');
       const details = String(data.get('details') ?? '').trim();
 
       if (!name || !kind || !details) {
@@ -94,20 +94,6 @@ const endpoint = formId ? `https://formspree.io/f/${formId}` : undefined;
           invalid.setCustomValidity(!name ? 'Enter your name.' : !kind ? 'Enter a valid phone number or email address.' : 'Tell us a little about the job.');
           invalid.reportValidity();
         }
-        return;
-      }
-
-      if (!endpoint) {
-        const subject = `Quote request: ${service}`;
-        const body = `Name: ${name}\r\nPhone or email: ${replyTo}\r\nService: ${service}\r\n\r\nDetails:\r\n${details}`;
-        const draftLink = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        // Some email apps cannot open very long mailto URLs; keep the form intact in that case.
-        if (draftLink.length > 2000) {
-          error.textContent = 'This request is too long to open as a draft. Shorten it or copy your details into a new email.';
-          return;
-        }
-        status.textContent = 'Send the draft in your email app to finish your request.';
-        location.href = draftLink;
         return;
       }
 
@@ -120,7 +106,7 @@ const endpoint = formId ? `https://formspree.io/f/${formId}` : undefined;
       button.textContent = 'Sending…';
 
       try {
-        const response = await fetch(endpoint, {
+        const response = await fetch(form.action, {
           method: 'POST',
           body: data,
           headers: { Accept: 'application/json' },

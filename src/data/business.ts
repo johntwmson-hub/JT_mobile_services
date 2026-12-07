@@ -1,11 +1,11 @@
 export const business = {
   name: 'JT Mobile Services',
-  owner: 'John Thomas Williamson',
+  owner: 'John Williamson',
   city: 'Milton, Ontario',
-  serviceArea: 'Milton, Ontario, and surrounding communities within about 75 km',
+  serviceArea: 'Milton, Ontario, and surrounding communities',
   phone: '(905) 617-7728',
   phoneUri: '+19056177728',
-  email: 'johntwmson@gmail.com',
+  email: 'info@jtmobileservices.ca',
   instagram: 'JT_mobile_services',
   instagramUrl: 'https://www.instagram.com/JT_mobile_services/',
 } as const;

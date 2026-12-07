@@ -154,6 +154,7 @@ test('services expand in place on both pages and link to a preselected quote', a
   await expect(page.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main a[href="tel:+19056177728"]')).toBeVisible();
   await expect(page.locator('main a[href="sms:+19056177728"]')).toBeVisible();
-  await expect(page.locator('main a[href="mailto:johntwmson@gmail.com"]')).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'info@jtmobileservices.ca' })).toHaveAttribute('href', 'mailto:info@jtmobileservices.ca');
+  await expect(page.getByText('Milton, Ontario, and surrounding communities', { exact: true })).toBeVisible();
   await expect(page.locator('main a[href="https://www.instagram.com/JT_mobile_services/"]')).toBeVisible();
 });

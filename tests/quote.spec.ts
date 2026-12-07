@@ -20,8 +20,10 @@ for (const [field, contact] of [['phone', '+1 (905) 555-0100'], ['email', 'custo
     });
 
     await fillRequest(page, contact);
+    await expect(page.locator('[data-quote-form]')).toHaveAttribute('action', endpoint);
     await page.getByRole('button', { name: 'Send Request' }).click();
     await expect(page.getByRole('status')).toContainText('Your request was sent');
+    await expect(page).toHaveURL(/\/contact\/$/);
     expect(payload).toContain(`name="${field}"\r\n\r\n${contact}`);
     expect(payload).toContain('name="service"\r\n\r\nSnow Cleanup');
     expect(payload).toContain('New JT website quote request: {{ service }}');
@@ -29,6 +31,15 @@ for (const [field, contact] of [['phone', '+1 (905) 555-0100'], ['email', 'custo
     await expect(page.getByLabel('Details')).toHaveValue('');
   });
 }
+
+test('offers a phone link when Formspree is unconfigured', async ({ page }) => {
+  await page.goto('http://127.0.0.1:14323/contact/#quote');
+  const quote = page.getByRole('region', { name: 'Request a Free Quote' });
+  await expect(quote).toContainText('Online quote requests are temporarily unavailable.');
+  await expect(quote.getByRole('link', { name: '(905) 617-7728' })).toHaveAttribute('href', 'tel:+19056177728');
+  await expect(quote.locator('form')).toHaveCount(0);
+  await expect(quote.locator('a[href^="mailto:"]')).toHaveCount(0);
+});
 
 test('rejects invalid contact details without sending', async ({ page }) => {
   let submissions = 0;
